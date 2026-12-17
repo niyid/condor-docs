@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Condor: aviation operations inside Odoo 20</title>
+<meta name="description" content="How the open-source Condor module runs flight scheduling, reservations, check-in, crew, fleet and billing in Odoo 20.">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg:           #06080d;
+    --surface:      #0c1018;
+    --panel:        #101520;
+    --border:       #1c2433;
+    --border-hi:    #2a3a52;
+    --emerald:      #10b981;
+    --emerald-dim:  rgba(16,185,129,0.15);
+    --amber:        #f59e0b;
+    --amber-dim:    rgba(245,158,11,0.12);
+    --red:          #ef4444;
+    --red-dim:      rgba(239,68,68,0.12);
+    --blue:         #60a5fa;
+    --blue-dim:     rgba(96,165,250,0.12);
+    --violet:       #a78bfa;
+    --text:         #e2e8f0;
+    --muted:        #64748b;
+    --muted-hi:     #94a3b8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  /* ─── NOISE OVERLAY ─────────────────────────────────────────── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  /* grid lines */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(16,185,129,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(16,185,129,0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── LAYOUT ─────────────────────────────────────────────────── */
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 28px 96px;
+  }
+
+  /* ─── HERO ───────────────────────────────────────────────────── */
+  .hero {
+    padding: 80px 0 64px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 64px;
+    position: relative;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--emerald);
+    margin-bottom: 28px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 32px;
+    height: 1px;
+    background: var(--emerald);
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 6vw, 68px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 28px;
+  }
+
+  h1 .accent { color: var(--emerald); }
+  h1 .italic { font-style: italic; }
+
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  .hero-meta span { display: flex; align-items: center; gap: 6px; }
+  .hero-meta .sep { color: var(--border-hi); }
+
+  .hero-lead {
+    font-size: 18px;
+    font-weight: 300;
+    color: var(--muted-hi);
+    line-height: 1.7;
+    max-width: 680px;
+    border-left: 3px solid var(--emerald);
+    padding-left: 20px;
+  }
+
+  /* ─── GHOST ANIMATION ────────────────────────────────────────── */
+  .ghost-hero {
+    position: absolute;
+    right: -20px;
+    top: 40px;
+    width: 200px;
+    opacity: 0.06;
+    pointer-events: none;
+  }
+
+  /* ─── SECTION STRUCTURE ──────────────────────────────────────── */
+  section { margin-bottom: 72px; }
+
+  .section-kicker {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--emerald);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-kicker::after {
+    content: '';
+    display: block;
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(24px, 3.5vw, 36px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    margin-bottom: 24px;
+  }
+
+  h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+
+  p { margin-bottom: 18px; color: var(--muted-hi); }
+  p:last-child { margin-bottom: 0; }
+
+  strong { color: var(--text); font-weight: 500; }
+
+  /* ─── PULL QUOTE ─────────────────────────────────────────────── */
+  .pull-quote {
+    background: var(--emerald-dim);
+    border: 1px solid rgba(16,185,129,0.25);
+    border-left: 4px solid var(--emerald);
+    border-radius: 0 8px 8px 0;
+    padding: 24px 28px;
+    margin: 32px 0;
+  }
+
+  .pull-quote p {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .pull-quote cite {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--emerald);
+    text-transform: uppercase;
+  }
+
+  /* ─── THREAT MODEL DIAGRAM ───────────────────────────────────── */
+  .threat-diagram {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px 28px;
+    margin: 32px 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .threat-diagram::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--red), var(--amber), var(--emerald));
+  }
+
+  .diagram-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .threat-svg { width: 100%; height: auto; display: block; }
+
+  /* ─── PRIVACY PILLARS GRID ───────────────────────────────────── */
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 32px 0;
+  }
+
+  @media (max-width: 600px) { .pillars-grid { grid-template-columns: 1fr; } }
+
+  .pillar {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .pillar:hover { border-color: var(--border-hi); }
+
+  .pillar-icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .pillar-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .pillar h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .pillar p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .pillar-emerald { border-left: 3px solid var(--emerald); }
+  .pillar-amber   { border-left: 3px solid var(--amber); }
+  .pillar-blue    { border-left: 3px solid var(--blue); }
+  .pillar-violet  { border-left: 3px solid var(--violet); }
+
+  /* ─── CODE SNIPPET ───────────────────────────────────────────── */
+  .code-block {
+    background: #070a0f;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 28px 0;
+    font-size: 13px;
+  }
+
+  .code-header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .code-header span {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  .code-header .lang {
+    color: var(--emerald);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .code-body {
+    padding: 20px 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    line-height: 1.7;
+    overflow-x: auto;
+    white-space: pre;
+    font-size: 12.5px;
+  }
+
+  .kw { color: #c792ea; }
+  .fn { color: #82aaff; }
+  .str { color: #c3e88d; }
+  .num { color: #f78c6c; }
+  .cm { color: #546e7a; font-style: italic; }
+  .ty { color: #ffcb6b; }
+  .prop { color: var(--emerald); }
+
+  /* ─── RIDE FLOW DIAGRAM ──────────────────────────────────────── */
+  .flow-diagram {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px 28px;
+    margin: 32px 0;
+  }
+
+  .flow-steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+    margin-top: 8px;
+  }
+
+  .flow-step {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .flow-step:last-child { border-bottom: none; }
+
+  .flow-step-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .step-emerald { background: var(--emerald-dim); color: var(--emerald); border: 1px solid rgba(16,185,129,0.3); }
+  .step-amber   { background: var(--amber-dim);   color: var(--amber);   border: 1px solid rgba(245,158,11,0.3); }
+  .step-blue    { background: var(--blue-dim);     color: var(--blue);    border: 1px solid rgba(96,165,250,0.3); }
+  .step-red     { background: var(--red-dim);      color: var(--red);     border: 1px solid rgba(239,68,68,0.3); }
+  .step-violet  { background: rgba(167,139,250,0.12); color: var(--violet); border: 1px solid rgba(167,139,250,0.3); }
+
+  .flow-step-content strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .flow-step-content p {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0;
+    line-height: 1.55;
+  }
+
+  .privacy-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--emerald-dim);
+    border: 1px solid rgba(16,185,129,0.25);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--emerald);
+    letter-spacing: 0.08em;
+    margin-top: 6px;
+  }
+
+  /* ─── GEO HASH VISUAL ────────────────────────────────────────── */
+  .geohash-diagram {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    margin: 32px 0;
+  }
+
+  /* ─── COMPARISON CARDS (replaces table — Substack-safe) ─────── */
+  .compare-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 28px 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .compare-header {
+    display: grid;
+    grid-template-columns: 160px 1fr 1fr;
+    background: var(--panel);
+    border-bottom: 2px solid var(--border-hi);
+  }
+
+  .compare-header-cell {
+    padding: 12px 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .compare-header-cell:nth-child(1) { color: var(--muted); }
+  .compare-header-cell:nth-child(2) { color: var(--red); border-left: 1px solid var(--border); }
+  .compare-header-cell:nth-child(3) { color: var(--emerald); border-left: 1px solid var(--border); }
+
+  .compare-row {
+    display: grid;
+    grid-template-columns: 160px 1fr 1fr;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  .compare-row:last-child { border-bottom: none; }
+  .compare-row:hover { background: rgba(255,255,255,0.018); }
+
+  .compare-cell {
+    padding: 14px 16px;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .compare-cell:nth-child(2),
+  .compare-cell:nth-child(3) { border-left: 1px solid var(--border); }
+
+  .compare-cell.dim-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .compare-cell.bad  { color: #f87171; }
+  .compare-cell.good { color: #34d399; }
+  .compare-cell.mid  { color: var(--amber); }
+
+  @media (max-width: 580px) {
+    .compare-header { grid-template-columns: 1fr; }
+    .compare-header-cell:nth-child(1) { display: none; }
+    .compare-header-cell:nth-child(2),
+    .compare-header-cell:nth-child(3) { border-left: none; border-top: 1px solid var(--border); }
+    .compare-row { grid-template-columns: 1fr; }
+    .compare-cell.dim-label {
+      background: var(--panel);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 8px 16px 4px;
+    }
+    .compare-cell:nth-child(2),
+    .compare-cell:nth-child(3) { border-left: none; padding-top: 6px; padding-bottom: 6px; }
+    .compare-cell:nth-child(3) { padding-bottom: 14px; }
+  }
+
+  /* ─── ARCHITECTURE EMBED ─────────────────────────────────────── */
+  .embed-wrapper {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 32px 0;
+  }
+
+  .embed-caption {
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    padding: 12px 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  .arch-embed {
+    width: 100%;
+    border: none;
+    display: block;
+    background: #0a0c10;
+  }
+
+  /* ─── TECH STACK PILLS ───────────────────────────────────────── */
+  .tech-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+  }
+
+  .tech-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted-hi);
+    letter-spacing: 0.05em;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .tech-pill:hover { border-color: var(--border-hi); color: var(--text); }
+  .tech-pill .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .dot-green  { background: var(--emerald); }
+  .dot-amber  { background: var(--amber); }
+  .dot-blue   { background: var(--blue); }
+  .dot-violet { background: var(--violet); }
+
+  /* ─── CALLOUT BOXES ──────────────────────────────────────────── */
+  .callout {
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin: 24px 0;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .callout-warn {
+    background: var(--amber-dim);
+    border: 1px solid rgba(245,158,11,0.25);
+  }
+
+  .callout-info {
+    background: var(--blue-dim);
+    border: 1px solid rgba(96,165,250,0.25);
+  }
+
+  .callout-good {
+    background: var(--emerald-dim);
+    border: 1px solid rgba(16,185,129,0.25);
+  }
+
+  .callout-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+
+  .callout-body p { font-size: 13.5px; margin: 0; line-height: 1.6; }
+  .callout-body strong { display: block; margin-bottom: 4px; font-size: 13px; }
+
+  /* ─── FOOTER ─────────────────────────────────────────────────── */
+  .article-footer {
+    border-top: 1px solid var(--border);
+    padding-top: 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .footer-left p {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    margin: 0 0 6px;
+  }
+
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--emerald-dim);
+    border: 1px solid rgba(16,185,129,0.3);
+    border-radius: 6px;
+    padding: 10px 18px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--emerald);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    transition: background 0.2s;
+  }
+
+  .footer-link:hover { background: rgba(16,185,129,0.22); }
+
+  /* ─── ANIMATIONS ─────────────────────────────────────────────── */
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero { animation: fadeSlideUp 0.7s ease both; }
+  section { animation: fadeSlideUp 0.6s ease both; }
+  section:nth-child(2) { animation-delay: 0.1s; }
+  section:nth-child(3) { animation-delay: 0.15s; }
+  section:nth-child(4) { animation-delay: 0.2s; }
+  section:nth-child(5) { animation-delay: 0.25s; }
+  section:nth-child(6) { animation-delay: 0.3s; }
+
+  @media (max-width: 600px) {
+    .container { padding: 0 16px 64px; }
+    .hero { padding: 48px 0 40px; }
+    .ghost-hero { display: none; }
+  }
+
+  figure{margin:28px 0;border:1px solid var(--border-hi);border-radius:8px;overflow:hidden;background:var(--panel)}
+  figure img,video{display:block;width:100%;height:auto}
+  figcaption{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted-hi);padding:10px 16px;border-top:1px solid var(--border)}
+  section ul,section ol{color:var(--muted-hi);padding-left:22px;margin-bottom:18px} section li{margin-bottom:6px}
+  pre{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;overflow-x:auto;font:12px/1.7 'IBM Plex Mono',monospace;margin-bottom:18px}
+  .hero-banner{margin:0 0 32px}
+
+  .shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px 0} .shots figure{margin:0}
+  .shots figure:first-child{grid-column:1/-1} .shots img{aspect-ratio:16/10;object-fit:cover;object-position:top} .shots figure:first-child img{aspect-ratio:auto}
+  .shots img[src*="doc-"]{object-fit:contain;background:#fff}
+  @media(max-width:640px){.shots{grid-template-columns:1fr}}
+
+  .shots{display:grid;grid-template-columns:1fr;gap:6px;margin:24px 0} .shots figure{margin:0}
+  .shots img[src*="doc-"]{max-width:760px;margin:0 auto;background:#fff}
+
+  .shots{display:grid;grid-template-columns:1fr;gap:6px;margin:24px 0} .shots figure{margin:0}
+  .shots img[src*="doc-"]{max-width:760px;margin:0 auto;background:#fff}
+</style>
+</head>
+<body>
+<div class="container">
+<header class="hero">
+<div class="hero-eyebrow">Aviation · Odoo 20 · Open source</div>
+<h1><span class="italic accent">Condor:</span><br>the whole flight,<br>from booking to <span class="accent">invoice</span></h1>
+<div class="hero-meta"><span>📅 December 2026</span><span class="sep">·</span><span>🔗 Condor for Odoo 20</span><span class="sep">·</span><span>🧩 Odoo · Python</span><span class="sep">·</span><span>⏱ 8 min read</span></div>
+<figure class="hero-banner"><img src="media/banner.png" alt="Condor logo: a gold and blue condor in flight"></figure>
+<p class="hero-lead">An open-source Odoo module for flight scheduling, reservations, check-in, crew, aircraft maintenance, cargo, charter and billing.</p>
+</header>
+<section>
+<div class="section-kicker">The problem</div>
+<h2>Aviation operations scattered across spreadsheets</h2>
+<p>A flight passes through reservations, check-in, operations, engineering and finance. When each keeps its own spreadsheet, the same passenger is typed several times and nobody sees the whole flight. Condor puts that chain in one Odoo module, for fixed-wing airlines, helicopter and offshore operators and charter companies.</p>
+</section>
+<section>
+<div class="section-kicker">See it run</div>
+<h2>The full tour, 3 min 02 s</h2>
+<figure><video controls preload="metadata" poster="media/banner.png"><source src="media/condor-tour.mp4" type="video/mp4"><a href="media/condor-tour.mp4">Download the video</a></video><figcaption>43 captioned screens and documents in 8 chapters, captured from Odoo 20 with fictional demo data.</figcaption></figure>
+</section>
+<section>
+<div class="section-kicker">Control centre</div>
+<h2>One screen for the day</h2>
+<p>The dashboard shows today’s departures with load and delay, plus what needs attention: unconfirmed reservations, tickets to rebook, grounded aircraft, expiring documents and, for Finance, revenue and margin.</p><div class="shots"><figure><a href="media/dashboard.png"><img src="media/dashboard.png" alt="Operations dashboard" loading="lazy"></a><figcaption>Operations dashboard</figcaption></figure></div>
+</section>
+<section>
+<div class="section-kicker">Reservations</div>
+<h2>Search, book, change, cancel</h2>
+<p>Agents search one-way or return, confirm a party under one reservation code, then rebook, split or transfer it. Infants take no seat, unaccompanied minors are age-checked, full cabins waitlist. Fare rules apply change and late-cancellation fees and raise a draft credit note when an invoiced ticket loses value.</p><div class="shots"><figure><a href="media/search.png"><img src="media/search.png" alt="Search and book" loading="lazy"></a><figcaption>Search and book</figcaption></figure><figure><a href="media/reservations.png"><img src="media/reservations.png" alt="All reservations" loading="lazy"></a><figcaption>All reservations</figcaption></figure><figure><a href="media/reservation.png"><img src="media/reservation.png" alt="One reservation" loading="lazy"></a><figcaption>One reservation</figcaption></figure><figure><a href="media/modify.png"><img src="media/modify.png" alt="Modify or rebook" loading="lazy"></a><figcaption>Modify or rebook</figcaption></figure><figure><a href="media/claims.png"><img src="media/claims.png" alt="Baggage claims" loading="lazy"></a><figcaption>Baggage claims</figcaption></figure></div>
+</section>
+<section>
+<div class="section-kicker">Flight operations</div>
+<h2>From weekly pattern to departure</h2>
+<p>Schedules generate flights in local airport time. Each flight carries passengers, seat map, cargo, permits and delay reason. Departure is blocked when minimum crew, permits, payload or balance are not satisfied.</p><div class="shots"><figure><a href="media/flights.png"><img src="media/flights.png" alt="Flight board" loading="lazy"></a><figcaption>Flight board</figcaption></figure><figure><a href="media/schedule.png"><img src="media/schedule.png" alt="Schedule" loading="lazy"></a><figcaption>Schedule</figcaption></figure><figure><a href="media/flight-passengers.png"><img src="media/flight-passengers.png" alt="Passengers on a flight" loading="lazy"></a><figcaption>Passengers on a flight</figcaption></figure><figure><a href="media/seat-map.png"><img src="media/seat-map.png" alt="Seat map" loading="lazy"></a><figcaption>Seat map</figcaption></figure><figure><a href="media/weight-balance.png"><img src="media/weight-balance.png" alt="Weight and balance" loading="lazy"></a><figcaption>Weight and balance</figcaption></figure><figure><a href="media/permits.png"><img src="media/permits.png" alt="Permits and slots" loading="lazy"></a><figcaption>Permits and slots</figcaption></figure><figure><a href="media/safety.png"><img src="media/safety.png" alt="Safety reports with risk index" loading="lazy"></a><figcaption>Safety reports with risk index</figcaption></figure></div>
+</section>
+<section>
+<div class="section-kicker">Check-in</div>
+<h2>Passengers, bags and boarding</h2>
+<p>Check-in is a separate role: record gender, weigh each bag, price or waive excess with a reason, assign the seat and board.</p><div class="shots"><figure><a href="media/checkin-desk.png"><img src="media/checkin-desk.png" alt="Check-in desk" loading="lazy"></a><figcaption>Check-in desk</figcaption></figure><figure><a href="media/checkin-ticket.png"><img src="media/checkin-ticket.png" alt="Baggage on a ticket" loading="lazy"></a><figcaption>Baggage on a ticket</figcaption></figure></div>
+</section>
+<section>
+<div class="section-kicker">Crew and fleet</div>
+<h2>Who flies, on what</h2>
+<p>Rostering refuses expired licences, missing type ratings, overlaps and duty-limit breaches. Hours, cycles and calendar intervals drive maintenance; grounding defects stop assignment unless deferred under an MEL reference.</p><div class="shots"><figure><a href="media/crew.png"><img src="media/crew.png" alt="Crew list" loading="lazy"></a><figcaption>Crew list</figcaption></figure><figure><a href="media/crew-member.png"><img src="media/crew-member.png" alt="Qualifications" loading="lazy"></a><figcaption>Qualifications</figcaption></figure><figure><a href="media/rosters.png"><img src="media/rosters.png" alt="Flight roster" loading="lazy"></a><figcaption>Flight roster</figcaption></figure><figure><a href="media/aircraft.png"><img src="media/aircraft.png" alt="Fleet status" loading="lazy"></a><figcaption>Fleet status</figcaption></figure><figure><a href="media/maintenance.png"><img src="media/maintenance.png" alt="Maintenance programme" loading="lazy"></a><figcaption>Maintenance programme</figcaption></figure><figure><a href="media/seating.png"><img src="media/seating.png" alt="Seating and balance setup" loading="lazy"></a><figcaption>Seating and balance setup</figcaption></figure><figure><a href="media/work-orders.png"><img src="media/work-orders.png" alt="Work orders and defects" loading="lazy"></a><figcaption>Work orders and defects</figcaption></figure></div>
+</section>
+<section>
+<div class="section-kicker">Commercial and finance</div>
+<h2>Charter, cargo, billing and margin</h2>
+<p>Public and negotiated fares, deposits and credit limits, charter quotations and air waybills all feed invoicing. Airport tariffs and fuel are booked against each arrived flight, so margin is visible by flight and route.</p><div class="shots"><figure><a href="media/charter.png"><img src="media/charter.png" alt="Charter" loading="lazy"></a><figcaption>Charter</figcaption></figure><figure><a href="media/cargo.png"><img src="media/cargo.png" alt="Cargo" loading="lazy"></a><figcaption>Cargo</figcaption></figure><figure><a href="media/fares.png"><img src="media/fares.png" alt="Fares" loading="lazy"></a><figcaption>Fares</figcaption></figure><figure><a href="media/client.png"><img src="media/client.png" alt="Client account" loading="lazy"></a><figcaption>Client account</figcaption></figure><figure><a href="media/deposits.png"><img src="media/deposits.png" alt="Deposits" loading="lazy"></a><figcaption>Deposits</figcaption></figure><figure><a href="media/invoice.png"><img src="media/invoice.png" alt="Invoice" loading="lazy"></a><figcaption>Invoice</figcaption></figure><figure><a href="media/flight-costs-tab.png"><img src="media/flight-costs-tab.png" alt="Costs on a flight" loading="lazy"></a><figcaption>Costs on a flight</figcaption></figure><figure><a href="media/costs.png"><img src="media/costs.png" alt="Flight costs" loading="lazy"></a><figcaption>Flight costs</figcaption></figure><figure><a href="media/profitability.png"><img src="media/profitability.png" alt="Profitability by route" loading="lazy"></a><figcaption>Profitability by route</figcaption></figure><figure><a href="media/analysis.png"><img src="media/analysis.png" alt="Passenger analysis" loading="lazy"></a><figcaption>Passenger analysis</figcaption></figure><figure><a href="media/export.png"><img src="media/export.png" alt="Report exports" loading="lazy"></a><figcaption>Report exports</figcaption></figure><figure><a href="media/settings.png"><img src="media/settings.png" alt="Settings" loading="lazy"></a><figcaption>Settings</figcaption></figure></div>
+</section>
+<section>
+<div class="section-kicker">Self service</div>
+<h2>Client and crew portal</h2>
+<p>Clients search and request bookings, follow their status and download tickets. Crew see their own roster.</p><div class="shots"><figure><a href="media/portal-search.png"><img src="media/portal-search.png" alt="Request a booking" loading="lazy"></a><figcaption>Request a booking</figcaption></figure><figure><a href="media/portal-bookings.png"><img src="media/portal-bookings.png" alt="Client bookings" loading="lazy"></a><figcaption>Client bookings</figcaption></figure><figure><a href="media/portal-booking.png"><img src="media/portal-booking.png" alt="Booking detail" loading="lazy"></a><figcaption>Booking detail</figcaption></figure><figure><a href="media/portal-roster.png"><img src="media/portal-roster.png" alt="Crew roster" loading="lazy"></a><figcaption>Crew roster</figcaption></figure></div>
+</section>
+<section>
+<div class="section-kicker">Documents</div>
+<h2>What gets printed</h2>
+<p>Itineraries and boarding passes carry barcodes; operations get a manifest, load sheet and bag tags.</p><div class="shots"><figure><a href="media/doc-itinerary.png"><img src="media/doc-itinerary.png" alt="E-ticket" loading="lazy"></a><figcaption>E-ticket</figcaption></figure><figure><a href="media/doc-boarding.png"><img src="media/doc-boarding.png" alt="Boarding pass" loading="lazy"></a><figcaption>Boarding pass</figcaption></figure><figure><a href="media/doc-bagtag.png"><img src="media/doc-bagtag.png" alt="Bag tag" loading="lazy"></a><figcaption>Bag tag</figcaption></figure><figure><a href="media/doc-manifest.png"><img src="media/doc-manifest.png" alt="Manifest" loading="lazy"></a><figcaption>Manifest</figcaption></figure><figure><a href="media/doc-loadsheet.png"><img src="media/doc-loadsheet.png" alt="Load and trim sheet" loading="lazy"></a><figcaption>Load and trim sheet</figcaption></figure></div>
+</section>
+<section>
+<div class="section-kicker">Under the hood</div>
+<h2>Built for Odoo 20 Community</h2>
+<p>Condor depends only on <strong>mail, account, portal and sms</strong>. Seven staff roles control access, multi-company records are isolated, and seat allocation locks the flight so two agents cannot sell the last seat. Fourteen automated tests cover booking, fees and credit notes, check-in, billing, weight and balance, roles and the portal.</p>
+</section>
+<section>
+<div class="section-kicker">Get started</div>
+<h2>Install in five steps</h2>
+<ol><li>Clone the repository and add its root to your Odoo addons path.</li><li>Install wkhtmltopdf, xlsxwriter and a ReportLab barcode backend (rl-renderPM or rlPyCairo).</li><li>Update the Apps list and install Condor. Load demo data only on a trial database: it creates six months of fictional operations.</li><li>Set up airports, aircraft, routes, fares and users.</li><li>Create schedules and generate flights.</li></ol><pre># Source code is available on request
+odoo-bin -d trial --addons-path=odoo/addons,condor -i condor --with-demo</pre><div class="callout callout-info"><div class="callout-icon">ℹ</div><div class="callout-body"><p>Not included: native mobile apps, live SAP integration, itemised tax lines, automatic posting of credit notes, translations and fuel-burn centre-of-gravity travel. Crew, maintenance and load limits are planning aids that must be validated against your aviation authority’s rules.</p></div></div>
+</section>
+
+<footer class="article-footer"><div class="footer-left"><p>SOURCE REPOSITORY</p><p style="margin-bottom:12px;color:var(--muted-hi)">Condor for Odoo 20</p><p>LICENCE · LGPL-3</p></div>
+</footer>
+</div>
+</body>
+</html>
