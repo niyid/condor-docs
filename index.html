@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Condor: aviation operations inside Odoo 20</title>
-<meta name="description" content="How the open-source Condor module runs flight scheduling, reservations, check-in, crew, fleet and billing in Odoo 20.">
+<meta name="description" content="How the Condor module runs flight scheduling, reservations, check-in, crew, fleet and billing in Odoo 20.">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;600&display=swap');
 
@@ -691,11 +691,11 @@
 <body>
 <div class="container">
 <header class="hero">
-<div class="hero-eyebrow">Aviation · Odoo 20 · Open source</div>
+<div class="hero-eyebrow">Aviation · Odoo 20</div>
 <h1><span class="italic accent">Condor:</span><br>the whole flight,<br>from booking to <span class="accent">invoice</span></h1>
 <div class="hero-meta"><span>📅 December 2026</span><span class="sep">·</span><span>🔗 Condor for Odoo 20</span><span class="sep">·</span><span>🧩 Odoo · Python</span><span class="sep">·</span><span>⏱ 8 min read</span></div>
 <figure class="hero-banner"><img src="media/banner.png" alt="Condor logo: a gold and blue condor in flight"></figure>
-<p class="hero-lead">An open-source Odoo module for flight scheduling, reservations, check-in, crew, aircraft maintenance, cargo, charter and billing.</p>
+<p class="hero-lead">An Odoo module for flight scheduling, reservations, check-in, crew, aircraft maintenance, cargo, charter and billing.</p>
 </header>
 <section>
 <div class="section-kicker">The problem</div>
@@ -755,11 +755,10 @@
 <section>
 <div class="section-kicker">Get started</div>
 <h2>Install in five steps</h2>
-<ol><li>Clone the repository and add its root to your Odoo addons path.</li><li>Install wkhtmltopdf, xlsxwriter and a ReportLab barcode backend (rl-renderPM or rlPyCairo).</li><li>Update the Apps list and install Condor. Load demo data only on a trial database: it creates six months of fictional operations.</li><li>Set up airports, aircraft, routes, fares and users.</li><li>Create schedules and generate flights.</li></ol><pre># Source code is available on request
-odoo-bin -d trial --addons-path=odoo/addons,condor -i condor --with-demo</pre><div class="callout callout-info"><div class="callout-icon">ℹ</div><div class="callout-body"><p>Not included: native mobile apps, live SAP integration, itemised tax lines, automatic posting of credit notes, translations and fuel-burn centre-of-gravity travel. Crew, maintenance and load limits are planning aids that must be validated against your aviation authority’s rules.</p></div></div>
+<ol><li>Obtain the module and add its folder to your Odoo addons path.</li><li>Install wkhtmltopdf, xlsxwriter and a ReportLab barcode backend (rl-renderPM or rlPyCairo).</li><li>Update the Apps list and install Condor. Load demo data only on a trial database: it creates six months of fictional operations.</li><li>Set up airports, aircraft, routes, fares and users.</li><li>Create schedules and generate flights.</li></ol><pre>odoo-bin -d trial --addons-path=odoo/addons,&lt;path-to-condor&gt; -i condor --with-demo</pre><div class="callout callout-info"><div class="callout-icon">ℹ</div><div class="callout-body"><p>Not included: native mobile apps, live SAP integration, itemised tax lines, automatic posting of credit notes, translations and fuel-burn centre-of-gravity travel. Crew, maintenance and load limits are planning aids that must be validated against your aviation authority’s rules.</p></div></div>
 </section>
 
-<footer class="article-footer"><div class="footer-left"><p>SOURCE REPOSITORY</p><p style="margin-bottom:12px;color:var(--muted-hi)">Condor for Odoo 20</p><p>LICENCE · LGPL-3</p></div>
+<footer class="article-footer"><div class="footer-left"><p>PROJECT</p><p style="margin-bottom:12px;color:var(--muted-hi)">Condor for Odoo 20</p><p>LICENCE · LGPL-3</p></div>
 </footer>
 </div>
 </body>
