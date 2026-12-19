@@ -678,7 +678,7 @@
 
   .shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px 0} .shots figure{margin:0}
   .shots figure:first-child{grid-column:1/-1} .shots img{aspect-ratio:16/10;object-fit:cover;object-position:top} .shots figure:first-child img{aspect-ratio:auto}
-  .shots img[src*="doc-"]{object-fit:contain;background:#fff}
+  .shots img[src*="doc-"]{object-fit:contain;background:#fff;max-height:420px;width:100%}
   @media(max-width:640px){.shots{grid-template-columns:1fr}}
 
   .shots{display:grid;grid-template-columns:1fr;gap:6px;margin:24px 0} .shots figure{margin:0}
@@ -686,6 +686,13 @@
 
   .shots{display:grid;grid-template-columns:1fr;gap:6px;margin:24px 0} .shots figure{margin:0}
   .shots img[src*="doc-"]{max-width:760px;margin:0 auto;background:#fff}
+  .wallet{display:flex;gap:24px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--amber);border-radius:8px;padding:20px;margin:24px 0}
+  .wallet img{border-radius:6px;background:#fff;padding:6px;max-width:100%;height:auto}
+  .wallet-label{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:var(--amber);margin:0 0 8px}
+  .wallet-addr{font-family:'IBM Plex Mono',monospace;font-size:12.5px;word-break:break-all;color:var(--text);margin:0 0 8px;user-select:all}
+  .wallet-note{font-size:12.5px;margin:0}
+  .support{margin-top:72px}
+  section a{color:var(--emerald)}
 </style>
 </head>
 <body>
@@ -693,9 +700,9 @@
 <header class="hero">
 <div class="hero-eyebrow">Aviation · Odoo 20</div>
 <h1><span class="italic accent">Condor:</span><br>the whole flight,<br>from booking to <span class="accent">invoice</span></h1>
-<div class="hero-meta"><span>📅 December 2026</span><span class="sep">·</span><span>🔗 Condor for Odoo 20</span><span class="sep">·</span><span>🧩 Odoo · Python</span><span class="sep">·</span><span>⏱ 8 min read</span></div>
+<div class="hero-meta"><span>📅 December 2026</span><span class="sep">·</span><span>🔗 Condor for Odoo 20</span><span class="sep">·</span><span>🧩 Odoo · Python</span><span class="sep">·</span><span>⏱ 9 min read</span></div>
 <figure class="hero-banner"><img src="media/banner.png" alt="Condor logo: a gold and blue condor in flight"></figure>
-<p class="hero-lead">An Odoo module for flight scheduling, reservations, check-in, crew, aircraft maintenance, cargo, charter and billing.</p>
+<p class="hero-lead">An Odoo module for flight scheduling, reservations, check-in, crew, aircraft maintenance, cargo, charter and billing. The source repository is private: interested parties are invited as developers.</p>
 </header>
 <section>
 <div class="section-kicker">The problem</div>
@@ -735,12 +742,12 @@
 <section>
 <div class="section-kicker">Commercial and finance</div>
 <h2>Charter, cargo, billing and margin</h2>
-<p>Public and negotiated fares, deposits and credit limits, charter quotations and air waybills all feed invoicing. Airport tariffs and fuel are booked against each arrived flight, so margin is visible by flight and route.</p><div class="shots"><figure><a href="media/charter.png"><img src="media/charter.png" alt="Charter" loading="lazy"></a><figcaption>Charter</figcaption></figure><figure><a href="media/cargo.png"><img src="media/cargo.png" alt="Cargo" loading="lazy"></a><figcaption>Cargo</figcaption></figure><figure><a href="media/fares.png"><img src="media/fares.png" alt="Fares" loading="lazy"></a><figcaption>Fares</figcaption></figure><figure><a href="media/client.png"><img src="media/client.png" alt="Client account" loading="lazy"></a><figcaption>Client account</figcaption></figure><figure><a href="media/deposits.png"><img src="media/deposits.png" alt="Deposits" loading="lazy"></a><figcaption>Deposits</figcaption></figure><figure><a href="media/invoice.png"><img src="media/invoice.png" alt="Invoice" loading="lazy"></a><figcaption>Invoice</figcaption></figure><figure><a href="media/flight-costs-tab.png"><img src="media/flight-costs-tab.png" alt="Costs on a flight" loading="lazy"></a><figcaption>Costs on a flight</figcaption></figure><figure><a href="media/costs.png"><img src="media/costs.png" alt="Flight costs" loading="lazy"></a><figcaption>Flight costs</figcaption></figure><figure><a href="media/profitability.png"><img src="media/profitability.png" alt="Profitability by route" loading="lazy"></a><figcaption>Profitability by route</figcaption></figure><figure><a href="media/analysis.png"><img src="media/analysis.png" alt="Passenger analysis" loading="lazy"></a><figcaption>Passenger analysis</figcaption></figure><figure><a href="media/export.png"><img src="media/export.png" alt="Report exports" loading="lazy"></a><figcaption>Report exports</figcaption></figure><figure><a href="media/settings.png"><img src="media/settings.png" alt="Settings" loading="lazy"></a><figcaption>Settings</figcaption></figure></div>
+<p>Public and negotiated fares, deposits and credit limits, charter quotations and air waybills all feed invoicing. Airport tariffs and fuel are booked against each arrived flight, so margin is visible by flight and route.</p><div class="shots"><figure><a href="media/charter.png"><img src="media/charter.png" alt="Charter" loading="lazy"></a><figcaption>Charter</figcaption></figure><figure><a href="media/cargo.png"><img src="media/cargo.png" alt="Cargo" loading="lazy"></a><figcaption>Cargo</figcaption></figure><figure><a href="media/fares.png"><img src="media/fares.png" alt="Fares" loading="lazy"></a><figcaption>Fares</figcaption></figure><figure><a href="media/client.png"><img src="media/client.png" alt="Client account" loading="lazy"></a><figcaption>Client account</figcaption></figure><figure><a href="media/deposits.png"><img src="media/deposits.png" alt="Deposits" loading="lazy"></a><figcaption>Deposits</figcaption></figure><figure><a href="media/invoice.png"><img src="media/invoice.png" alt="Invoice" loading="lazy"></a><figcaption>Invoice</figcaption></figure><figure><a href="media/flight-costs-tab.png"><img src="media/flight-costs-tab.png" alt="Costs on a flight" loading="lazy"></a><figcaption>Costs on a flight</figcaption></figure><figure><a href="media/costs.png"><img src="media/costs.png" alt="Flight costs" loading="lazy"></a><figcaption>Flight costs</figcaption></figure><figure><a href="media/profitability.png"><img src="media/profitability.png" alt="Profitability by route" loading="lazy"></a><figcaption>Profitability by route</figcaption></figure><figure><a href="media/analysis.png"><img src="media/analysis.png" alt="Passenger analysis" loading="lazy"></a><figcaption>Passenger analysis</figcaption></figure><figure><a href="media/export.png"><img src="media/export.png" alt="Report exports" loading="lazy"></a><figcaption>Report exports</figcaption></figure><figure><a href="media/settings.png"><img src="media/settings.png" alt="Settings: delay e-mails and portal request expiry" loading="lazy"></a><figcaption>Settings: delay e-mails and portal request expiry</figcaption></figure></div>
 </section>
 <section>
 <div class="section-kicker">Self service</div>
 <h2>Client and crew portal</h2>
-<p>Clients search and request bookings, follow their status and download tickets. Crew see their own roster.</p><div class="shots"><figure><a href="media/portal-search.png"><img src="media/portal-search.png" alt="Request a booking" loading="lazy"></a><figcaption>Request a booking</figcaption></figure><figure><a href="media/portal-bookings.png"><img src="media/portal-bookings.png" alt="Client bookings" loading="lazy"></a><figcaption>Client bookings</figcaption></figure><figure><a href="media/portal-booking.png"><img src="media/portal-booking.png" alt="Booking detail" loading="lazy"></a><figcaption>Booking detail</figcaption></figure><figure><a href="media/portal-roster.png"><img src="media/portal-roster.png" alt="Crew roster" loading="lazy"></a><figcaption>Crew roster</figcaption></figure></div>
+<p>Clients search and request bookings, follow their status, download tickets and cancel their own unpaid request or free reservation before check-in. The portal shows “delayed N min” on a delayed flight. Crew see their own roster.</p><div class="shots"><figure><a href="media/portal-search.png"><img src="media/portal-search.png" alt="Request a booking" loading="lazy"></a><figcaption>Request a booking</figcaption></figure><figure><a href="media/portal-bookings.png"><img src="media/portal-bookings.png" alt="Client bookings" loading="lazy"></a><figcaption>Client bookings</figcaption></figure><figure><a href="media/portal-booking.png"><img src="media/portal-booking.png" alt="Booking detail with self-service cancellation" loading="lazy"></a><figcaption>Booking detail with self-service cancellation</figcaption></figure><figure><a href="media/portal-roster.png"><img src="media/portal-roster.png" alt="Crew roster" loading="lazy"></a><figcaption>Crew roster</figcaption></figure></div>
 </section>
 <section>
 <div class="section-kicker">Documents</div>
@@ -748,17 +755,40 @@
 <p>Itineraries and boarding passes carry barcodes; operations get a manifest, load sheet and bag tags.</p><div class="shots"><figure><a href="media/doc-itinerary.png"><img src="media/doc-itinerary.png" alt="E-ticket" loading="lazy"></a><figcaption>E-ticket</figcaption></figure><figure><a href="media/doc-boarding.png"><img src="media/doc-boarding.png" alt="Boarding pass" loading="lazy"></a><figcaption>Boarding pass</figcaption></figure><figure><a href="media/doc-bagtag.png"><img src="media/doc-bagtag.png" alt="Bag tag" loading="lazy"></a><figcaption>Bag tag</figcaption></figure><figure><a href="media/doc-manifest.png"><img src="media/doc-manifest.png" alt="Manifest" loading="lazy"></a><figcaption>Manifest</figcaption></figure><figure><a href="media/doc-loadsheet.png"><img src="media/doc-loadsheet.png" alt="Load and trim sheet" loading="lazy"></a><figcaption>Load and trim sheet</figcaption></figure></div>
 </section>
 <section>
+<div class="section-kicker">Latest release · 20.0.2.4.0</div>
+<h2>Faster, stricter, kinder to passengers</h2>
+<p><strong>Performance.</strong> Crew 28-day hours and client deposit balances are computed for many records at once. On the demo data the crew list went from 15 queries to 3, and the cost no longer grows per record. Indexes now cover the columns the code filters and joins on, from tickets and bookings to flights, duties, work orders and fares.</p>
+<p><strong>Multi-company.</strong> A reservation can no longer hold a ticket on another company’s flight, a flight cannot use another company’s aircraft, and cargo cannot ride another company’s flight.</p>
+<p><strong>Passenger service.</strong> Passengers are e-mailed when a flight is delayed by the company threshold (default 30 minutes, 0 means never) and again for every further full threshold. Clients can cancel their own draft request or free confirmed reservation from the portal; anything with a cost, or anything checked in, is sent to the desk.</p>
+<p><strong>Earlier hardening.</strong> Seat allocation re-reads the ticket list after taking the flight lock, so two desks cannot sell the last seat. The crew 28-day flight-hour limit is checked for every window a new flight falls into. The same person cannot hold two live tickets on one flight, stale portal requests expire, and maintenance due dates raise activities on the aircraft.</p>
+</section>
+<section>
 <div class="section-kicker">Under the hood</div>
 <h2>Built for Odoo 20 Community</h2>
-<p>Condor depends only on <strong>mail, account, portal and sms</strong>. Seven staff roles control access, multi-company records are isolated, and seat allocation locks the flight so two agents cannot sell the last seat. Fourteen automated tests cover booking, fees and credit notes, check-in, billing, weight and balance, roles and the portal.</p>
+<p>Condor depends only on <strong>mail, account, portal and sms</strong>. Seven staff roles control access, multi-company records are isolated, and seat allocation locks the flight so two agents cannot sell the last seat. The automated suite has 53 tests on Odoo 20.0, covering booking, fees and credit notes, check-in, billing, weight and balance, roles, multi-company rules and the portal.</p>
+</section>
+<section>
+<div class="section-kicker">Access</div>
+<h2>A private repository, by invitation</h2>
+<p>The Condor repository is private on purpose. It forces interested parties to get in touch and be invited to the repository as developers, so every adopter is known, can read the source and can contribute. This page, the screenshots and the video stay public in the docs repository.</p>
+<p>To request an invitation, write to <a href="mailto:neeyeed@gmail.com?subject=Condor%20developer%20invitation">neeyeed@gmail.com</a> with your GitHub username and a line on how you would use Condor, or message <a href="https://github.com/niyid">@niyid</a> on GitHub.</p>
 </section>
 <section>
 <div class="section-kicker">Get started</div>
 <h2>Install in five steps</h2>
-<ol><li>Obtain the module and add its folder to your Odoo addons path.</li><li>Install wkhtmltopdf, xlsxwriter and a ReportLab barcode backend (rl-renderPM or rlPyCairo).</li><li>Update the Apps list and install Condor. Load demo data only on a trial database: it creates six months of fictional operations.</li><li>Set up airports, aircraft, routes, fares and users.</li><li>Create schedules and generate flights.</li></ol><pre>odoo-bin -d trial --addons-path=odoo/addons,&lt;path-to-condor&gt; -i condor --with-demo</pre><div class="callout callout-info"><div class="callout-icon">ℹ</div><div class="callout-body"><p>Not included: native mobile apps, live SAP integration, itemised tax lines, automatic posting of credit notes, translations and fuel-burn centre-of-gravity travel. Crew, maintenance and load limits are planning aids that must be validated against your aviation authority’s rules.</p></div></div>
+<ol><li>Get invited to the private repository, then clone it and add its folder to your Odoo addons path.</li><li>Install wkhtmltopdf, xlsxwriter and a ReportLab barcode backend (rl-renderPM or rlPyCairo).</li><li>Update the Apps list and install Condor. Load demo data only on a trial database: it creates six months of fictional operations.</li><li>Set up airports, aircraft, routes, fares and users.</li><li>Create schedules and generate flights.</li></ol><pre>git clone https://github.com/niyid/condor.git
+printf '[options]\naddons_path = odoo/addons,condor\n' &gt; odoo.conf
+odoo-bin -c odoo.conf -d trial -i condor --stop-after-init
+odoo-bin module force-demo -c odoo.conf -d trial   # optional, trial databases only</pre><div class="callout callout-info"><div class="callout-icon">ℹ</div><div class="callout-body"><p>Not included: native mobile apps, live SAP integration, itemised tax lines, automatic posting of credit notes, translations and fuel-burn centre-of-gravity travel. Crew, maintenance and load limits are planning aids that must be validated against your aviation authority’s rules.</p></div></div>
+</section>
+<section class="support">
+<div class="section-kicker">Support Condor</div>
+<h2>Fund the open-source way of running an airline</h2>
+<p>Condor is licensed LGPL-3 and runs on open-source Odoo, so an operator owns its data, its code and its roadmap instead of renting them. If it saves you time, or you want more operators to move off closed, per-seat aviation software, a donation in Monero keeps development going. Monero is private by design, so donors stay private too.</p>
+<div class="wallet"><img src="media/monero-wallet.png" alt="Monero wallet QR code for donations" width="220" height="220"><div><p class="wallet-label">MONERO (XMR)</p><p class="wallet-addr" id="xmr">43fLNsTYYbeYFSg1rqSb5mRfj7Cdq2ZLNAvWUiDguZA3Xuxkh9RWc2mggcGSnvs7cGAHvi7fEm1PicKAh6YQ6DWTQrQvns3</p><p class="wallet-note">Scan the code or copy the address. Send only XMR to this address.</p></div></div>
 </section>
 
-<footer class="article-footer"><div class="footer-left"><p>PROJECT</p><p style="margin-bottom:12px;color:var(--muted-hi)">Condor for Odoo 20</p><p>LICENCE · LGPL-3</p></div>
+<footer class="article-footer"><div class="footer-left"><p>PROJECT</p><p style="margin-bottom:12px;color:var(--muted-hi)">Condor for Odoo 20</p><p>LICENCE · LGPL-3</p><p>DONATE · MONERO · <a href="#xmr" style="color:var(--emerald)">address above</a></p></div>
 </footer>
 </div>
 </body>
