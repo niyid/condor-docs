@@ -1,6 +1,6 @@
 # Condor docs
 
-Article, screenshots and tour video for **Condor**, aviation operations for Odoo 20 (version 20.0.2.4.0).
+Article, screenshots and tour video for **Condor**, aviation operations for Odoo 20 (version 20.0.2.5.0).
 
 **[Read the article](https://niyid.github.io/condor-docs/)** · [Watch the video](media/condor-tour.mp4)
 

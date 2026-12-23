@@ -712,7 +712,7 @@
 <section>
 <div class="section-kicker">See it run</div>
 <h2>The full tour, 3 min 01 s</h2>
-<figure><video controls preload="metadata" poster="media/banner.png"><source src="media/condor-tour.mp4" type="video/mp4"><a href="media/condor-tour.mp4">Download the video</a></video><figcaption>43 captioned screens and documents in 8 chapters, captured from Odoo 20 with fictional demo data.</figcaption></figure>
+<figure><video controls preload="metadata" poster="media/banner.png"><source src="media/condor-tour.mp4" type="video/mp4"><a href="media/condor-tour.mp4">Download the video</a></video><figcaption>44 captioned screens and documents in 8 chapters, captured from Odoo 20 with fictional demo data.</figcaption></figure>
 </section>
 <section>
 <div class="section-kicker">Control centre</div>
@@ -727,7 +727,7 @@
 <section>
 <div class="section-kicker">Flight operations</div>
 <h2>From weekly pattern to departure</h2>
-<p>Schedules generate flights in local airport time. Each flight carries passengers, seat map, cargo, permits and delay reason. Departure is blocked when minimum crew, permits, payload or balance are not satisfied.</p><div class="shots"><figure><a href="media/flights.png"><img src="media/flights.png" alt="Flight board" loading="lazy"></a><figcaption>Flight board</figcaption></figure><figure><a href="media/schedule.png"><img src="media/schedule.png" alt="Schedule" loading="lazy"></a><figcaption>Schedule</figcaption></figure><figure><a href="media/flight-passengers.png"><img src="media/flight-passengers.png" alt="Passengers on a flight" loading="lazy"></a><figcaption>Passengers on a flight</figcaption></figure><figure><a href="media/seat-map.png"><img src="media/seat-map.png" alt="Seat map" loading="lazy"></a><figcaption>Seat map</figcaption></figure><figure><a href="media/weight-balance.png"><img src="media/weight-balance.png" alt="Weight and balance" loading="lazy"></a><figcaption>Weight and balance</figcaption></figure><figure><a href="media/permits.png"><img src="media/permits.png" alt="Permits and slots" loading="lazy"></a><figcaption>Permits and slots</figcaption></figure><figure><a href="media/safety.png"><img src="media/safety.png" alt="Safety reports with risk index" loading="lazy"></a><figcaption>Safety reports with risk index</figcaption></figure></div>
+<p>Schedules generate flights in local airport time. Each flight carries passengers, seat map, cargo, permits and delay reason. Departure is blocked when minimum crew, permits, payload or balance are not satisfied. A tail swap is a single action on the flight, checked before it is saved.</p><div class="shots"><figure><a href="media/flights.png"><img src="media/flights.png" alt="Flight board" loading="lazy"></a><figcaption>Flight board</figcaption></figure><figure><a href="media/schedule.png"><img src="media/schedule.png" alt="Schedule" loading="lazy"></a><figcaption>Schedule</figcaption></figure><figure><a href="media/flight-passengers.png"><img src="media/flight-passengers.png" alt="Passengers on a flight" loading="lazy"></a><figcaption>Passengers on a flight</figcaption></figure><figure><a href="media/seat-map.png"><img src="media/seat-map.png" alt="Seat map" loading="lazy"></a><figcaption>Seat map</figcaption></figure><figure><a href="media/swap-aircraft.png"><img src="media/swap-aircraft.png" alt="Swap aircraft wizard" loading="lazy"></a><figcaption>Swap aircraft: the wizard says what will happen before you confirm</figcaption></figure><figure><a href="media/weight-balance.png"><img src="media/weight-balance.png" alt="Weight and balance" loading="lazy"></a><figcaption>Weight and balance</figcaption></figure><figure><a href="media/permits.png"><img src="media/permits.png" alt="Permits and slots" loading="lazy"></a><figcaption>Permits and slots</figcaption></figure><figure><a href="media/safety.png"><img src="media/safety.png" alt="Safety reports with risk index" loading="lazy"></a><figcaption>Safety reports with risk index</figcaption></figure></div>
 </section>
 <section>
 <div class="section-kicker">Check-in</div>
@@ -755,7 +755,15 @@
 <p>Itineraries and boarding passes carry barcodes; operations get a manifest, load sheet and bag tags.</p><div class="shots"><figure><a href="media/doc-itinerary.png"><img src="media/doc-itinerary.png" alt="E-ticket" loading="lazy"></a><figcaption>E-ticket</figcaption></figure><figure><a href="media/doc-boarding.png"><img src="media/doc-boarding.png" alt="Boarding pass" loading="lazy"></a><figcaption>Boarding pass</figcaption></figure><figure><a href="media/doc-bagtag.png"><img src="media/doc-bagtag.png" alt="Bag tag" loading="lazy"></a><figcaption>Bag tag</figcaption></figure><figure><a href="media/doc-manifest.png"><img src="media/doc-manifest.png" alt="Manifest" loading="lazy"></a><figcaption>Manifest</figcaption></figure><figure><a href="media/doc-loadsheet.png"><img src="media/doc-loadsheet.png" alt="Load and trim sheet" loading="lazy"></a><figcaption>Load and trim sheet</figcaption></figure></div>
 </section>
 <section>
-<div class="section-kicker">Latest release · 20.0.2.4.0</div>
+<div class="section-kicker">Latest release · 20.0.2.5.0</div>
+<h2>Tail swaps, checked before they happen</h2>
+<p>Swapping the aircraft on a flight is now one action: <strong>Swap aircraft</strong>, for the Scheduler role, any time before departure. The new aircraft must be serviceable and free for the flight’s time, the crew’s type ratings are re-checked, and the reason is logged on the flight.</p>
+<p><strong>Same type.</strong> A swap between two aircraft of one type keeps every seat, crew assignment and the weight and balance setup. Passengers are not e-mailed unless the desk ticks <em>Notify passengers</em>.</p>
+<p><strong>Different type.</strong> The wizard shows how many passengers will get new seats and which pilots are not rated on the new type. Passengers whose seat does not exist on the new layout are re-seated and e-mailed their new seat. A passenger who has already checked in is never moved silently, and a swap that leaves a cabin short of seats is refused.</p>
+<p><strong>A hole closed.</strong> Before this release a flight could be moved to a smaller aircraft type while passengers held seats that did not exist on it, leaving the flight overbooked and the seat map invalid. That edit is now refused.</p>
+</section>
+<section>
+<div class="section-kicker">Earlier · 20.0.2.4.0</div>
 <h2>Faster, stricter, kinder to passengers</h2>
 <p><strong>Performance.</strong> Crew 28-day hours and client deposit balances are computed for many records at once. On the demo data the crew list went from 15 queries to 3, and the cost no longer grows per record. Indexes now cover the columns the code filters and joins on, from tickets and bookings to flights, duties, work orders and fares.</p>
 <p><strong>Multi-company.</strong> A reservation can no longer hold a ticket on another company’s flight, a flight cannot use another company’s aircraft, and cargo cannot ride another company’s flight.</p>
@@ -765,7 +773,7 @@
 <section>
 <div class="section-kicker">Under the hood</div>
 <h2>Built for Odoo 20 Community</h2>
-<p>Condor depends only on <strong>mail, account, portal and sms</strong>. Seven staff roles control access, multi-company records are isolated, and seat allocation locks the flight so two agents cannot sell the last seat. The automated suite has 53 tests on Odoo 20.0, covering booking, fees and credit notes, check-in, billing, weight and balance, roles, multi-company rules and the portal.</p>
+<p>Condor depends only on <strong>mail, account, portal and sms</strong>. Seven staff roles control access, multi-company records are isolated, and seat allocation locks the flight so two agents cannot sell the last seat. The automated suite has 59 tests on Odoo 20.0, covering booking, fees and credit notes, check-in, billing, weight and balance, roles, multi-company rules and the portal.</p>
 </section>
 <section>
 <div class="section-kicker">Access</div>
